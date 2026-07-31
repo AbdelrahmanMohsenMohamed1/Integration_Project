@@ -1,0 +1,41 @@
+CREATE COMPUTE MODULE Subtract_flow_Compute3
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		CALL CopyMessageHeaders();
+
+		CREATE LASTCHILD OF OutputRoot DOMAIN 'JSON';
+		CREATE FIELD OutputRoot.JSON.Data;
+		
+		DECLARE inJSON REFERENCE TO InputRoot.JSON.Data;
+		DECLARE outJSON REFERENCE TO OutputRoot.JSON.Data;
+
+		IF inJSON.AddResult IS NOT NULL THEN
+			SET outJSON.result = inJSON.AddResult;
+			SET outJSON.status = 'SUCCESS';
+			
+		ELSEIF inJSON.SubtractResult IS NOT NULL THEN
+			SET outJSON.result = inJSON.SubtractResult;
+			SET outJSON.status = 'SUCCESS';
+			
+		ELSEIF inJSON.MultiplyResult IS NOT NULL THEN
+			SET outJSON.result = inJSON.MultiplyResult;
+			SET outJSON.status = 'SUCCESS';
+			
+		ELSE
+			SET outJSON.result = 0;
+			SET outJSON.status = 'FAILED - Unknown Operation';
+		END IF;
+
+		RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+END MODULE;

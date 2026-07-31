@@ -1,0 +1,31 @@
+CREATE COMPUTE MODULE Mul_flow_Compute
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        SET OutputRoot.HTTPRequestHeader."X-IBM-Client-Id" = 'ab8522faebd1cc9410ab28f3fb0a3ee4';
+        SET OutputRoot.HTTPRequestHeader."Content-Type" = 'application/json';
+
+        CREATE FIELD OutputRoot.JSON.Data;
+        
+        SET OutputRoot.JSON.Data.intA = InputRoot.JSON.Data.number1;
+        SET OutputRoot.JSON.Data.intB = InputRoot.JSON.Data.number1;
+
+        DECLARE targetUrl CHARACTER InputRoot.HTTPInputHeader."X-Backend-Url";
+        
+        IF targetUrl IS NOT NULL THEN
+            SET OutputLocalEnvironment.Destination.HTTP.RequestURL = targetUrl;
+        END IF;
+        
+        SET OutputLocalEnvironment.Destination.HTTP.Method = 'POST';
+
+        RETURN TRUE;
+    END;
+
+    CREATE PROCEDURE CopyMessageHeaders() BEGIN
+        DECLARE I INTEGER 1;
+        DECLARE J INTEGER CARDINALITY(InputRoot.*[]);
+        WHILE I < J DO
+            SET OutputRoot.*[I] = InputRoot.*[I];
+            SET I = I + 1;
+        END WHILE;
+    END;
+END MODULE;

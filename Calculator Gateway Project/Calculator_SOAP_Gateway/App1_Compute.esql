@@ -1,0 +1,78 @@
+DECLARE tns NAMESPACE 'http://gateway.calculator.com/'; 
+
+DECLARE CachedConfig SHARED ROW;
+DECLARE IsConfigLoaded SHARED BOOLEAN FALSE;
+
+CREATE FUNCTION ReadFileFromOS(IN filePath CHARACTER) 
+RETURNS CHARACTER 
+LANGUAGE JAVA 
+EXTERNAL NAME "com.company.config.ConfigReader.readJsonFile";
+
+CREATE COMPUTE MODULE App1_Compute
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        SET OutputRoot.Properties = InputRoot.Properties;        
+        SET OutputRoot.Properties.MessageFormat = '';
+        SET OutputRoot.Properties.MessageSet = '';
+        SET OutputRoot.Properties.MessageType = '';        
+        SET OutputRoot.Properties.MessageDomain = 'JSON';
+        SET OutputRoot.Properties.ContentType = 'application/json';
+
+        IF NOT IsConfigLoaded THEN
+            BEGIN ATOMIC
+                IF NOT IsConfigLoaded THEN
+                    DECLARE fileContent CHARACTER;
+                    SET fileContent = ReadFileFromOS('C:/Users/abdel/OneDrive/Desktop/Cer/config.json'); 
+                    CREATE LASTCHILD OF CachedConfig DOMAIN('JSON') PARSE(CAST(fileContent AS BLOB CCSID 1208));
+                    SET IsConfigLoaded = TRUE;
+                END IF;
+            END;
+        END IF;
+
+        DECLARE cfgLogging REFERENCE TO CachedConfig.JSON.Data.logging;
+        DECLARE cfgRouting REFERENCE TO CachedConfig.JSON.Data.routing;
+        DECLARE cfgBackend REFERENCE TO CachedConfig.JSON.Data.backend;
+        
+        DECLARE soapReq REFERENCE TO InputRoot.SOAP.Body.tns:CalculateRequest;
+
+        IF cfgLogging.logFrontendRequest = TRUE THEN
+            SET Environment.Variables.FrontRequest = CAST(ASBITSTREAM(InputRoot.SOAP.Body) AS CHARACTER CCSID 1208);
+        ELSE
+            SET Environment.Variables.FrontRequest = NULL;
+        END IF;
+
+        DECLARE reqAction CHARACTER soapReq.action;
+        DECLARE targetWorkerUrl CHARACTER;
+        DECLARE targetApiUrl CHARACTER;
+
+        IF reqAction = 'sum' THEN
+            SET targetWorkerUrl = cfgRouting.sumAppUrl;
+            SET targetApiUrl = cfgBackend.sumApiUrl;
+        ELSEIF reqAction = 'sub' THEN
+            SET targetWorkerUrl = cfgRouting.subAppUrl;
+            SET targetApiUrl = cfgBackend.subApiUrl;
+        ELSEIF reqAction = 'multi' THEN
+            SET targetWorkerUrl = cfgRouting.multiAppUrl;
+            SET targetApiUrl = cfgBackend.multiApiUrl;
+        ELSE
+            THROW USER EXCEPTION VALUES(3001, 'Invalid Action Parameter', reqAction);
+        END IF;
+
+        SET OutputLocalEnvironment.Destination.HTTP.RequestURL = targetWorkerUrl;
+
+        SET OutputRoot.HTTPRequestHeader."Content-Type" = 'application/json';
+        SET OutputRoot.HTTPRequestHeader."X-Backend-URL" = targetApiUrl;
+
+        CREATE LASTCHILD OF OutputRoot DOMAIN('JSON');
+        SET OutputRoot.JSON.Data.number1 = soapReq.number1;
+        SET OutputRoot.JSON.Data.number2 = soapReq.number2;
+        
+        IF cfgLogging.logBackendRequest = TRUE THEN
+            SET Environment.Variables.BackRequest = CAST(ASBITSTREAM(OutputRoot.JSON) AS CHARACTER CCSID 1208);
+        ELSE
+            SET Environment.Variables.BackRequest = NULL;
+        END IF;
+
+        RETURN TRUE;
+    END;
+END MODULE;

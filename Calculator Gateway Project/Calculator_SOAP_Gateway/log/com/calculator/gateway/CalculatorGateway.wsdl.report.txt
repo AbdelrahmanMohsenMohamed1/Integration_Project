@@ -1,0 +1,22 @@
+
+
+Importing file: C:\Users\abdel\OneDrive\Desktop\CalculatorGateway.wsdl
+
+The WSDL import will proceed with bindings CalculatorBinding.
+Creating wsdl schema document for file:///C:/Users/abdel/OneDrive/Desktop/CalculatorGateway.wsdl.
+Parsing wsdl binding {http://gateway.calculator.com/}CalculatorBinding.
+Parsing wsdl binding input calculate.
+Parsing wsdl binding output calculate.
+Processing doc style for operation calculate.
+Populating WSDL schema CalculatorGateway.xsd.
+Creating file CalculatorGateway.xsd in the workspace.
+Creating file CalculatorGateway_InlineSchema1.xsd in the workspace.
+Copying source WSDL CalculatorGateway.wsdl to CalculatorGateway.wsdl.
+
+Elapsed time processing this message definition file: 0.174 seconds
+Number of warnings for this message definition file: 0
+
+
+Number of files processed: 1
+
+

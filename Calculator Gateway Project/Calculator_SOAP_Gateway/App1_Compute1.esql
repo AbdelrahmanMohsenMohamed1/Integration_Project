@@ -1,0 +1,50 @@
+
+CREATE COMPUTE MODULE App1_Compute1
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        SET OutputRoot.Properties = InputRoot.Properties;
+        DECLARE cfgLogging REFERENCE TO CachedConfig.JSON.Data.logging;
+
+        IF cfgLogging.logBackendResponse = TRUE THEN
+            SET Environment.Variables.BackResponse = CAST(ASBITSTREAM(InputRoot.JSON) AS CHARACTER CCSID 1208);
+        ELSE
+            SET Environment.Variables.BackResponse = NULL;
+        END IF;
+
+        DECLARE jsonRes REFERENCE TO InputRoot.JSON.Data;
+        
+        CREATE LASTCHILD OF OutputRoot DOMAIN 'SOAP';
+        CREATE FIELD OutputRoot.SOAP.Body.tns:CalculateResponse;
+        DECLARE soapRes REFERENCE TO OutputRoot.SOAP.Body.tns:CalculateResponse;
+
+        SET soapRes.result = jsonRes.result;
+        SET soapRes.status = jsonRes.status;
+
+        IF cfgLogging.logFrontendResponse = TRUE THEN
+            SET Environment.Variables.FrontResponse = CAST(ASBITSTREAM(OutputRoot.SOAP.Body) AS CHARACTER CCSID 1208);
+        ELSE
+            SET Environment.Variables.FrontResponse = NULL;
+        END IF;
+
+        DECLARE reqID CHARACTER InputRoot.SOAP.Header.tns:Tracking.requestID;
+        DECLARE reqIdentifier CHARACTER InputRoot.SOAP.Header.tns:Tracking.requestIdentifier;
+
+        INSERT INTO Database.transaction_logs (
+            request_id,
+            request_identifier,
+            front_request,
+            front_response,
+            back_request,
+            back_response
+        ) VALUES (
+            reqID,
+            reqIdentifier,
+            Environment.Variables.FrontRequest,
+            Environment.Variables.FrontResponse,
+            Environment.Variables.BackRequest,
+            Environment.Variables.BackResponse
+        );
+
+        RETURN TRUE;
+    END;
+END MODULE;

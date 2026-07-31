@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://gateway.calculator.com/" xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://gateway.calculator.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+            <xsd:element ibmSchExtn:docRoot="true" name="CalculateRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="action" type="xsd:string"/>
+                        <xsd:element name="number1" type="xsd:double"/>
+                        <xsd:element name="number2" type="xsd:double"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element ibmSchExtn:docRoot="true" name="CalculateResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="result" type="xsd:double"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
