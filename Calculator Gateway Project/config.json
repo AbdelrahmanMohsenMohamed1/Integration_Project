@@ -1,0 +1,18 @@
+{
+  "backend": {
+    "sumApiUrl": "https://apic1-gw-gateway-cp4i.apps.itz-c3rce2.hub04-lb.techzone.ibm.com/nti-org/integration-catalog-mohsen/calculator_api_mohsen/Add",
+    "subApiUrl": "https://apic1-gw-gateway-cp4i.apps.itz-c3rce2.hub04-lb.techzone.ibm.com/nti-org/integration-catalog-mohsen/calculator_api_mohsen/Subtract",
+    "multiApiUrl": "https://apic1-gw-gateway-cp4i.apps.itz-c3rce2.hub04-lb.techzone.ibm.com/nti-org/integration-catalog-mohsen/calculator_api_mohsen/Multiply"
+  },
+  "logging": {
+    "logFrontendRequest": true,
+    "logBackendRequest": true,
+    "logBackendResponse": true,
+    "logFrontendResponse": true
+  },
+  "routing": {
+    "sumAppUrl": "http://localhost:7802/sum",
+    "subAppUrl": "http://localhost:7800/sub",
+    "multiAppUrl": "http://localhost:7803/multi"
+  }
+}
